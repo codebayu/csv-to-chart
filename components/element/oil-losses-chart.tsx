@@ -27,38 +27,40 @@ import {
 import { Input } from "@/components/ui/input"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { useOilLossesStore } from "@/store/oil-losses"
+import { Button } from "../ui/button"
+import { useRef } from "react"
 
 const defaultData = [
-  { date: "2026-04-01", value: 0 },
-  { date: "2026-04-02", value: 0 },
-  { date: "2026-04-03", value: 0 },
-  { date: "2026-04-04", value: 0 },
-  { date: "2026-04-05", value: 0 },
-  { date: "2026-04-06", value: 0 },
-  { date: "2026-04-07", value: 0 },
-  { date: "2026-04-08", value: 0 },
-  { date: "2026-04-09", value: 0 },
-  { date: "2026-04-10", value: 0 },
-  { date: "2026-04-11", value: 0 },
-  { date: "2026-04-12", value: 0 },
-  { date: "2026-04-13", value: 0 },
-  { date: "2026-04-14", value: 0 },
-  { date: "2026-04-15", value: 0 },
-  { date: "2026-04-16", value: 0 },
-  { date: "2026-04-17", value: 0 },
-  { date: "2026-04-18", value: 0 },
-  { date: "2026-04-19", value: 0 },
-  { date: "2026-04-20", value: 0 },
-  { date: "2026-04-21", value: 0 },
-  { date: "2026-04-22", value: 0 },
-  { date: "2026-04-23", value: 0 },
-  { date: "2026-04-24", value: 0 },
-  { date: "2026-04-25", value: 0 },
-  { date: "2026-04-26", value: 0 },
-  { date: "2026-04-27", value: 0 },
-  { date: "2026-04-28", value: 0 },
-  { date: "2026-04-29", value: 0 },
-  { date: "2026-04-30", value: 0 },
+  { date: "2026-04-01", value: 0, standard: 0 },
+  { date: "2026-04-02", value: 0, standard: 0 },
+  { date: "2026-04-03", value: 0, standard: 0 },
+  { date: "2026-04-04", value: 0, standard: 0 },
+  { date: "2026-04-05", value: 0, standard: 0 },
+  { date: "2026-04-06", value: 0, standard: 0 },
+  { date: "2026-04-07", value: 0, standard: 0 },
+  { date: "2026-04-08", value: 0, standard: 0 },
+  { date: "2026-04-09", value: 0, standard: 0 },
+  { date: "2026-04-10", value: 0, standard: 0 },
+  { date: "2026-04-11", value: 0, standard: 0 },
+  { date: "2026-04-12", value: 0, standard: 0 },
+  { date: "2026-04-13", value: 0, standard: 0 },
+  { date: "2026-04-14", value: 0, standard: 0 },
+  { date: "2026-04-15", value: 0, standard: 0 },
+  { date: "2026-04-16", value: 0, standard: 0 },
+  { date: "2026-04-17", value: 0, standard: 0 },
+  { date: "2026-04-18", value: 0, standard: 0 },
+  { date: "2026-04-19", value: 0, standard: 0 },
+  { date: "2026-04-20", value: 0, standard: 0 },
+  { date: "2026-04-21", value: 0, standard: 0 },
+  { date: "2026-04-22", value: 0, standard: 0 },
+  { date: "2026-04-23", value: 0, standard: 0 },
+  { date: "2026-04-24", value: 0, standard: 0 },
+  { date: "2026-04-25", value: 0, standard: 0 },
+  { date: "2026-04-26", value: 0, standard: 0 },
+  { date: "2026-04-27", value: 0, standard: 0 },
+  { date: "2026-04-28", value: 0, standard: 0 },
+  { date: "2026-04-29", value: 0, standard: 0 },
+  { date: "2026-04-30", value: 0, standard: 0 },
 ]
 
 function transformCSV(data: any[]) {
@@ -87,6 +89,7 @@ export default function OilLossesChart() {
     setMaxYValue,
     setMonthLabel,
   } = useOilLossesStore()
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   const keys = Object.keys(defaultData[0]).filter((key) => key !== "date")
   const chartConfig = {
@@ -127,25 +130,21 @@ export default function OilLossesChart() {
     })
   }
 
+  function reset() {
+    setDataCsv(defaultData)
+    setMonthLabel("")
+    setMaxYValue("2")
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ""
+    }
+  }
+
   const standardValue = dataCsv[0]?.standard
 
   if (!hasHydrated) return null
 
   return (
     <div className="w-full xl:max-w-[70dvw]">
-      <Field className="mb-8 w-max">
-        <FieldLabel htmlFor="csv">Upload data</FieldLabel>
-        <Input
-          id="csv"
-          type="file"
-          accept=".csv"
-          onChange={(e) => {
-            if (e.target.files?.[0]) {
-              handleCSVUpload(e.target.files[0])
-            }
-          }}
-        />
-      </Field>
       <Card>
         <CardHeader className="flex items-center justify-between">
           <div>
@@ -154,7 +153,21 @@ export default function OilLossesChart() {
               {monthLabel || "No data uploaded"}
             </CardDescription>
           </div>
-          <div className="flex items-center gap-8">
+          <div className="flex items-end gap-8">
+            <Field className="w-max">
+              <FieldLabel htmlFor="csv">Upload data</FieldLabel>
+              <Input
+                ref={fileInputRef}
+                id="csv"
+                type="file"
+                accept=".csv"
+                onChange={(e) => {
+                  if (e.target.files?.[0]) {
+                    handleCSVUpload(e.target.files[0])
+                  }
+                }}
+              />
+            </Field>
             <Field className="w-max">
               <FieldLabel htmlFor="input-field-max-y">
                 Max Total Oil Losses Value (%)
@@ -167,6 +180,7 @@ export default function OilLossesChart() {
                 onChange={(e) => setMaxYValue(e.target.value)}
               />
             </Field>
+            <Button onClick={reset}>Reset</Button>
           </div>
         </CardHeader>
         <CardContent>
@@ -213,7 +227,11 @@ export default function OilLossesChart() {
                 strokeWidth={2}
                 stroke="var(--destructive)"
                 strokeDasharray="3 3"
-                label="Standard (1.28%)"
+                label={{
+                  value: `Standard: ${standardValue}%`,
+                  position: "top",
+                  offset: 10,
+                }}
               />
               {/* Actual Data Line */}
               {keys.map((key) => (
