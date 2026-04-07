@@ -130,6 +130,24 @@ export default function OilLossesChart() {
     })
   }
 
+  function downloadCSVTemplate() {
+    const DEFAULT_STANDARD = "1"
+
+    const csvContent = [
+      ["date", "value", "standard"],
+      ...defaultData.map((item) => [item.date, "0", DEFAULT_STANDARD]),
+    ]
+      .map((row) => row.join(","))
+      .join("\n")
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
+    const link = document.createElement("a")
+
+    link.href = URL.createObjectURL(blob)
+    link.download = "oil-losses-template.csv"
+    link.click()
+  }
+
   function reset() {
     setDataCsv(defaultData)
     setMonthLabel("")
@@ -153,7 +171,7 @@ export default function OilLossesChart() {
               {monthLabel || "No data uploaded"}
             </CardDescription>
           </div>
-          <div className="flex items-end gap-8">
+          <div className="flex items-end gap-2">
             <Field className="w-max">
               <FieldLabel htmlFor="csv">Upload data</FieldLabel>
               <Input
@@ -180,7 +198,10 @@ export default function OilLossesChart() {
                 onChange={(e) => setMaxYValue(e.target.value)}
               />
             </Field>
-            <Button onClick={reset}>Reset</Button>
+            <Button onClick={downloadCSVTemplate}>Download Template</Button>
+            <Button variant="destructive" onClick={reset}>
+              Reset
+            </Button>
           </div>
         </CardHeader>
         <CardContent>
