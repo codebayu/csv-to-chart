@@ -1,19 +1,11 @@
-import { Button } from "@/components/ui/button"
+"use client"
+import OilLossesChart from "@/components/element/oil-losses-chart"
 
-export default function Page() {
+export default function ChartLineMultiple() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
+    <div className="flex flex-col items-center justify-center px-4 py-10 md:py-20">
+      <h1 className="mb-10 text-2xl font-bold">Grafik Analisis Produksi</h1>
+      <OilLossesChart />
     </div>
   )
 }
